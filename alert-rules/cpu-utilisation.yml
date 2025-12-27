@@ -1,0 +1,14 @@
+# In google search as "prometheus rules" --> Alerting rules
+groups:
+- name: CPUUtilisation
+  labels:
+    team: devops
+  rules:
+  - alert: CPUUtilisationAlert
+    expr: 100-(avg by (instance)(rate(node_cpu_seconds_total{mode="idle"}[5m])*100)) < 1
+    for: 1m # if instance is down for 1 minute, then there is a issue
+    keep_firing_for: 5m # rises the alert for 5 minutes
+    labels:
+      severity: critical # In google search as "prometheus rules severity" --> dcos/prometheus-alert-rules
+    annotations:
+      summary: High CPUUtilisation

@@ -1,0 +1,14 @@
+# In google search as "prometheus rules" --> Alerting rules
+groups:
+- name: InstanceDown
+  labels:
+    team: devops
+  rules:
+  - alert: InstanceDownAlert
+    expr: up < 1
+    for: 1m # if instance is down for 1 minute, then there is a issue
+    keep_firing_for: 5m # rises the alert for 5 minutes
+    labels:
+      severity: critical # In google search as "prometheus rules severity" --> dcos/prometheus-alert-rules
+    annotations:
+      summary: Instance is Down

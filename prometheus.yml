@@ -1,0 +1,72 @@
+# In prometheus instance --> at the loacton /opt/prometheus --> cat prometheus.yml
+# my global config
+global:
+  scrape_interval: 15s # Set the scrape interval to every 15 seconds. Default is every 1 minute.
+  evaluation_interval: 15s # Evaluate rules every 15 seconds. The default is every 1 minute.
+  # scrape_timeout is set to the global default (10s).
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - "localhost:9093"
+
+# Load rules once and periodically evaluate them according to the global 'evaluation_interval'.
+rule_files:
+  - "alert-rules/*.yml"
+  # - "second_rules.yml"
+
+# A scrape configuration containing exactly one endpoint to scrape:
+# Here it's Prometheus itself.
+scrape_configs:
+  # scrape_configs means from which target, we need to get metrics
+  # The job name is added as a label `job=<job_name>` to any timeseries scraped from this config.
+  - job_name: "prometheus"
+
+    # metrics_path defaults to '/metrics'
+    # scheme defaults to 'http'.
+
+    static_configs:
+      - targets: ["localhost:9090"]
+       # The label name is added as a label `label_name=<label_value>` to any timeseries scraped from this config.
+        labels:
+          app: "prometheus"
+          name: "prometheus"
+  
+  # In google search as "prometheus ec2_sd_configs example" --> AI overview
+  - job_name: 'ec2_instances'
+    ec2_sd_configs:
+      - region: 'us-east-1' # Specify your AWS region
+        # Optional: Provide AWS credentials if not using IAM instance profiles
+        # access_key: 'YOUR_AWS_ACCESS_KEY'
+        # secret_key: 'YOUR_AWS_SECRET_KEY'
+        port: 9100 # The port on which your exporter (e.g., node_exporter) is running
+        filters: # Optional: Filter instances based on tags or other criteria
+          - name: 'tag:Monitoring'
+            values: ['true']
+    relabel_configs:
+      # Use the EC2 instance ID as the 'instance' label
+      - source_labels: [__meta_ec2_instance_id]
+        target_label: instance
+      
+      - source_labels: [__meta_ec2_tag_Name]
+        target_label: name
+
+      - source_labels: [__meta_ec2_private_ip]
+        target_label: private_ip
+  
+  # # The job name is added as a label `job=<job_name>` to any timeseries scraped from this config.
+  # - job_name: "NODE-1"
+
+  #   # metrics_path defaults to '/metrics'
+  #   # scheme defaults to 'http'.
+
+  #   static_configs:
+  #     - targets: ["<public ip address of node-exporter>:9100"]
+  #      # The label name is added as a label `label_name=<label_value>` to any timeseries scraped from this config.
+  #       labels:
+  #         app: "NODE-1"
+  #         name: "NODE-1"
+
+

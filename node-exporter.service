@@ -1,0 +1,12 @@
+# copy from prometheus --> prometheus.Service--> do some changes
+[Unit]
+Description=Node Exporter Agent
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=/opt/node_exporter/node_exporter
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
